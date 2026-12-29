@@ -6,8 +6,8 @@ const SUPABASE_URL =
   'https://rjtpnhxszuesklebxwxo.supabase.co';
 
 // Replace the placeholder with your publishable key.
-const SUPABASE_PUBLISHABLE_KEY = sb_publishable_yix3s-yz9FHYEupjfrbQ5g_UHygBaz5
-  'PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE';
+const SUPABASE_PUBLISHABLE_KEY = 
+  'sb_publishable_yix3s-yz9FHYEupjfrbQ5g_UHygBaz5';
 
 export const supabase = createClient(
   SUPABASE_URL,
