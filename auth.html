@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerPilot AI | Your Career Starts Here</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ font-family:Inter,Arial,sans-serif;
+ background:#071020;color:#f4f7ff;
+ display:grid;place-items:center;padding:25px
+}
+.container{
+ width:100%;max-width:440px;
+ background:#101d35;border:1px solid #243654;
+ border-radius:20px;padding:34px;
+ box-shadow:0 25px 70px #0007
+}
+.brand{font-size:23px;font-weight:800;margin-bottom:30px}
+.brand span{color:#51c9f5}
+h1{font-size:27px;margin:0 0 10px}
+.sub{color:#9eafc8;font-size:14px;line-height:1.6;margin-bottom:25px}
+.tabs{display:flex;gap:10px;margin-bottom:22px}
+.tabs button{
+ flex:1;padding:11px;border-radius:9px;
+ border:1px solid #304563;background:#172944;
+ color:#aabbd3;cursor:pointer
+}
+.tabs button.active{background:#2869e8;color:white;border-color:#2869e8}
+label{display:block;font-size:13px;margin:15px 0 7px;color:#d6e1f3}
+input{
+ width:100%;padding:13px;border-radius:9px;
+ border:1px solid #304563;background:#09162a;
+ color:white;outline:none
+}
+input:focus{border-color:#4b9bff}
+.primary{
+ width:100%;padding:14px;margin-top:22px;
+ background:linear-gradient(100deg,#3978f5,#22b9df);
+ border:0;border-radius:9px;color:white;
+ font-weight:700;cursor:pointer
+}
+.primary:disabled{opacity:.6;cursor:wait}
+.link{
+ color:#65cafa;background:none;border:0;
+ cursor:pointer;padding:0;font-size:13px
+}
+.row{display:flex;justify-content:space-between;margin-top:17px}
+.message{
+ display:none;margin-top:17px;padding:12px;
+ border-radius:9px;font-size:13px;line-height:1.5
+}
+.message.show{display:block}
+.message.error{background:#54212b;color:#ffd5da}
+.message.success{background:#123c36;color:#b8f5df}
+.footer{text-align:center;color:#7f91ac;font-size:11px;margin-top:28px}
+</style>
+</head>
+<body>
+<main class="container">
+ <div class="brand">CareerPilot <span>AI</span></div>
+
+ <h1 id="heading">Welcome back.</h1>
+ <p class="sub" id="subtitle">
+  Your next career opportunity starts here.
+ </p>
+
+ <div class="tabs">
+  <button id="loginTab" class="active" type="button">Login</button>
+  <button id="signupTab" type="button">Create account</button>
+ </div>
+
+ <form id="authForm">
+  <div id="nameField" hidden>
+   <label for="fullName">Full name</label>
+   <input id="fullName" type="text" autocomplete="name"
+          placeholder="Enter your full name">
+  </div>
+
+  <label for="email">Email address</label>
+  <input id="email" type="email" required
+         autocomplete="email" placeholder="you@example.com">
+
+  <label for="password">Password</label>
+  <input id="password" type="password" required
+         autocomplete="current-password"
+         placeholder="Enter your password" minlength="8">
+
+  <div class="row">
+   <span></span>
+   <button class="link" id="forgotBtn" type="button">
+    Forgot password?
+   </button>
+  </div>
+
+  <button class="primary" id="submitBtn" type="submit">
+   Sign in
+  </button>
+ </form>
+
+ <div id="message" class="message" role="status"></div>
+
+ <div class="footer">
+  © 2026 CareerPilot AI. Your career, your control.
+ </div>
+</main>
+<script type="module" src="./assets/js/auth.js"></script>
+</body>
+</html>
