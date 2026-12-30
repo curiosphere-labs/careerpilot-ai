@@ -634,43 +634,73 @@ select option {
         </div>
       </section>
 
-      <!-- CERTIFICATIONS -->
-      <section class="section" id="certifications">
-        <div class="section-heading">
-          <div class="section-icon">✦</div>
-          <div>
-            <h2>Certifications</h2>
-            <p>Professional courses and credentials.</p>
-          </div>
-        </div>
+      
+<!-- CERTIFICATIONS -->
+<section class="section" id="certifications">
+  <div class="section-heading">
+    <div class="section-icon">✦</div>
+    <div>
+      <h2>Certifications</h2>
+      <p>Add all your professional certifications and credentials.</p>
+    </div>
+  </div>
 
-        <div class="grid">
-          <div class="field">
-            <label for="certName">Certification name</label>
-            <input id="certName" placeholder="e.g. Six Sigma Green Belt">
-          </div>
+  <div id="certificationList"></div>
 
-          <div class="field">
-            <label for="certIssuer">Issuing organisation</label>
-            <input id="certIssuer" placeholder="Organisation name">
-          </div>
+  <button
+    type="button"
+    class="save-btn"
+    id="addCertificationBtn"
+    style="margin-top:18px;"
+  >
+    + Add certification
+  </button>
+</section>
 
-          <div class="field">
-            <label for="certIssueDate">Issue date</label>
-            <input id="certIssueDate" type="date">
-          </div>
+<template id="certificationTemplate">
+  <div class="certification-card"
+       style="border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:15px;">
 
-          <div class="field">
-            <label for="certExpiryDate">Expiry date</label>
-            <input id="certExpiryDate" type="date">
-          </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <strong class="certification-number">Certification</strong>
+      <button type="button" class="remove-cert"
+        style="background:transparent;border:1px solid rgba(255,120,140,.35);color:#ff8798;padding:7px 12px;border-radius:8px;cursor:pointer;">
+        Remove
+      </button>
+    </div>
 
-          <div class="field full">
-            <label for="certUrl">Credential URL</label>
-            <input id="certUrl" type="url" placeholder="https://...">
-          </div>
-        </div>
-      </section>
+    <div class="grid">
+      <div class="field">
+        <label>Certification name *</label>
+        <input class="cert-name" required
+          placeholder="e.g. Six Sigma Black Belt">
+      </div>
+
+      <div class="field">
+        <label>Issuing organisation</label>
+        <input class="cert-issuer"
+          placeholder="Organisation name">
+      </div>
+
+      <div class="field">
+        <label>Issue date</label>
+        <input class="cert-issue-date" type="date">
+      </div>
+
+      <div class="field">
+        <label>Expiry date (optional)</label>
+        <input class="cert-expiry-date" type="date">
+      </div>
+
+      <div class="field full">
+        <label>Credential URL (optional)</label>
+        <input class="cert-url" type="url"
+          placeholder="https://...">
+      </div>
+    </div>
+  </div>
+</template>
+
 
       <!-- CAREER PREFERENCES -->
       <section class="section" id="preferences">
