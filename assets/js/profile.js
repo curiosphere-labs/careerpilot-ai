@@ -5,14 +5,24 @@ const form = document.getElementById('profileForm');
 const saveBtn = document.getElementById('saveProfileBtn');
 const statusMessage = document.getElementById('statusMessage');
 
+const certificationList = document.getElementById('certificationList');
+const certificationTemplate = document.getElementById('certificationTemplate');
+const addCertificationBtn = document.getElementById('addCertificationBtn');
+
 let currentUser = null;
 let loading = false;
+let originalCertificationIds = [];
+
+// --------------------------------------------------
+// COMMON HELPERS
+// --------------------------------------------------
 
 const getValue = id =>
   document.getElementById(id)?.value?.trim() || '';
 
 const setValue = (id, value) => {
   const element = document.getElementById(id);
+
   if (element && value !== null && value !== undefined) {
     element.value = value;
   }
@@ -27,11 +37,16 @@ const joinList = value =>
 function showStatus(message, type = 'success') {
   statusMessage.textContent = message;
   statusMessage.className = `status show ${type}`;
+
   statusMessage.scrollIntoView({
     behavior: 'smooth',
     block: 'nearest'
   });
 }
+
+// --------------------------------------------------
+// PROFILE COMPLETION
+// --------------------------------------------------
 
 function calculateCompletion() {
   const fields = [
@@ -52,6 +67,7 @@ function calculateCompletion() {
   ];
 
   const completed = fields.filter(id => getValue(id)).length;
+
   return Math.round((completed / fields.length) * 100);
 }
 
@@ -66,6 +82,10 @@ function updateProgress() {
 
   return percent;
 }
+
+// --------------------------------------------------
+// LOAD PERSONAL PROFILE
+// --------------------------------------------------
 
 function populateProfile(profile) {
   setValue('fullName', profile.full_name);
@@ -82,6 +102,10 @@ function populateProfile(profile) {
   setValue('company', profile.current_company);
   setValue('totalExperience', profile.total_experience_months);
 }
+
+// --------------------------------------------------
+// LOAD CAREER PREFERENCES
+// --------------------------------------------------
 
 function populatePreferences(preferences) {
   if (!preferences) return;
@@ -103,12 +127,16 @@ function populatePreferences(preferences) {
 
   setValue(
     'workMode',
-    joinList(preferences.work_modes) || ''
+    Array.isArray(preferences.work_modes)
+      ? preferences.work_modes[0] || ''
+      : ''
   );
 
   setValue(
     'preferredEmployment',
-    joinList(preferences.employment_types) || ''
+    Array.isArray(preferences.employment_types)
+      ? preferences.employment_types[0] || ''
+      : ''
   );
 
   setValue('minSalary', preferences.minimum_salary);
@@ -119,13 +147,16 @@ function populatePreferences(preferences) {
   setValue('matchScore', preferences.minimum_match_score ?? 60);
 }
 
+// --------------------------------------------------
+// LOAD ADDITIONAL PROFILE DETAILS
+// --------------------------------------------------
+
 function populateAdditionalDetails(data) {
   if (!data) return;
 
   const education = data.education || {};
   const employment = data.employment || {};
   const skills = data.skills || {};
-  const certification = data.certification || {};
 
   setValue('qualification', education.qualification);
   setValue('educationLevel', education.education_level);
@@ -145,15 +176,167 @@ function populateAdditionalDetails(data) {
   setValue('skillsInput', skills.names);
   setValue('skillCategory', skills.category);
   setValue('proficiency', skills.proficiency);
-
-  setValue('certName', certification.name);
-  setValue('certIssuer', certification.issuer);
-  setValue('certIssueDate', certification.issue_date);
-  setValue('certExpiryDate', certification.expiry_date);
-  setValue('certUrl', certification.url);
 }
 
+// --------------------------------------------------
+// MULTIPLE CERTIFICATIONS
+// --------------------------------------------------
+
+function updateCertificationNumbers() {
+  certificationList
+    .querySelectorAll('.certification-card')
+    .forEach((card, index) => {
+      card.querySelector('.certification-number').textContent =
+        `Certification ${index + 1}`;
+    });
+}
+
+function addCertificationCard(cert = {}) {
+  const fragment = certificationTemplate.content.cloneNode(true);
+
+  const card = fragment.querySelector('.certification-card');
+
+  if (cert.id) {
+    card.dataset.id = cert.id;
+  }
+
+  card.querySelector('.cert-name').value =
+    cert.certification_name || '';
+
+  card.querySelector('.cert-issuer').value =
+    cert.issuing_organization || '';
+
+  card.querySelector('.cert-issue-date').value =
+    cert.issue_date || '';
+
+  card.querySelector('.cert-expiry-date').value =
+    cert.expiry_date || '';
+
+  card.querySelector('.cert-url').value =
+    cert.credential_url || '';
+
+  card.querySelector('.remove-cert').addEventListener('click', () => {
+    card.remove();
+    updateCertificationNumbers();
+  });
+
+  certificationList.appendChild(card);
+
+  updateCertificationNumbers();
+}
+
+async function loadCertifications() {
+  const { data, error } = await supabase
+    .from('certifications')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+
+  originalCertificationIds = (data || []).map(cert => cert.id);
+
+  certificationList.innerHTML = '';
+
+  if (data && data.length > 0) {
+    data.forEach(cert => addCertificationCard(cert));
+  } else {
+    // Show one blank card for a new user.
+    addCertificationCard();
+  }
+}
+
+async function saveCertifications() {
+  const cards = [
+    ...certificationList.querySelectorAll('.certification-card')
+  ];
+
+  const records = cards.map(card => ({
+    id: card.dataset.id || null,
+    user_id: currentUser.id,
+    certification_name:
+      card.querySelector('.cert-name').value.trim(),
+    issuing_organization:
+      card.querySelector('.cert-issuer').value.trim() || null,
+    issue_date:
+      card.querySelector('.cert-issue-date').value || null,
+    expiry_date:
+      card.querySelector('.cert-expiry-date').value || null,
+    credential_url:
+      card.querySelector('.cert-url').value.trim() || null
+  }));
+
+  // Ignore completely empty cards, but reject partially filled cards
+  // without a certification name.
+  const incomplete = records.some(record => {
+    const hasOtherDetails =
+      record.issuing_organization ||
+      record.issue_date ||
+      record.expiry_date ||
+      record.credential_url;
+
+    return !record.certification_name && hasOtherDetails;
+  });
+
+  if (incomplete) {
+    throw new Error(
+      'Please enter the certification name for every filled certification card.'
+    );
+  }
+
+  const validRecords = records.filter(
+    record => record.certification_name
+  );
+
+  // Save new and existing certifications.
+  for (const record of validRecords) {
+    const { error } = await supabase
+      .from('certifications')
+      .upsert(record, { onConflict: 'id' });
+
+    if (error) throw error;
+  }
+
+  // Identify certifications removed by the user.
+  const retainedIds = validRecords
+    .map(record => record.id)
+    .filter(Boolean);
+
+  const removedIds = originalCertificationIds.filter(
+    id => !retainedIds.includes(id)
+  );
+
+  // Delete only this user's previously loaded removed records.
+  if (removedIds.length > 0) {
+    const { error } = await supabase
+      .from('certifications')
+      .delete()
+      .eq('user_id', currentUser.id)
+      .in('id', removedIds);
+
+    if (error) throw error;
+  }
+
+  // Refresh the saved certification list and IDs.
+  await loadCertifications();
+}
+
+// Add certification button.
+addCertificationBtn.addEventListener('click', () => {
+  addCertificationCard();
+
+  certificationList.lastElementChild?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+});
+
+// --------------------------------------------------
+// LOAD COMPLETE PROFILE
+// --------------------------------------------------
+
 async function loadProfile() {
+  // Personal profile.
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('*')
@@ -162,8 +345,11 @@ async function loadProfile() {
 
   if (profileError) throw profileError;
 
-  if (profile) populateProfile(profile);
+  if (profile) {
+    populateProfile(profile);
+  }
 
+  // Career preferences.
   const { data: preferences, error: preferencesError } =
     await supabase
       .from('career_preferences')
@@ -175,6 +361,7 @@ async function loadProfile() {
 
   populatePreferences(preferences);
 
+  // Education, employment and skills.
   const { data: sections, error: sectionsError } =
     await supabase
       .from('profile_sections')
@@ -189,8 +376,15 @@ async function loadProfile() {
     populateAdditionalDetails(sections[0].section_data);
   }
 
+  // Load certifications from their dedicated database table.
+  await loadCertifications();
+
   updateProgress();
 }
+
+// --------------------------------------------------
+// COLLECT ADDITIONAL PROFILE DETAILS
+// --------------------------------------------------
 
 function collectAdditionalDetails() {
   return {
@@ -217,17 +411,13 @@ function collectAdditionalDetails() {
       names: getValue('skillsInput'),
       category: getValue('skillCategory'),
       proficiency: getValue('proficiency')
-    },
-
-    certification: {
-      name: getValue('certName'),
-      issuer: getValue('certIssuer'),
-      issue_date: getValue('certIssueDate'),
-      expiry_date: getValue('certExpiryDate'),
-      url: getValue('certUrl')
     }
   };
 }
+
+// --------------------------------------------------
+// SAVE PROFILE
+// --------------------------------------------------
 
 async function saveProfile(event) {
   event.preventDefault();
@@ -286,30 +476,42 @@ async function saveProfile(event) {
     // 2. Save career preferences.
     const preferencesData = {
       user_id: currentUser.id,
-      preferred_designations: splitList(getValue('targetRoles')),
-      preferred_industries: splitList(
-        getValue('preferredIndustries')
-      ),
-      preferred_locations: splitList(
-        getValue('preferredLocations')
-      ),
+
+      preferred_designations:
+        splitList(getValue('targetRoles')),
+
+      preferred_industries:
+        splitList(getValue('preferredIndustries')),
+
+      preferred_locations:
+        splitList(getValue('preferredLocations')),
+
       work_modes: getValue('workMode')
         ? [getValue('workMode').toLowerCase()]
         : [],
+
       employment_types: getValue('preferredEmployment')
         ? [getValue('preferredEmployment').toLowerCase()]
         : [],
+
       minimum_salary: minimumSalary
         ? Number(minimumSalary)
         : null,
+
       maximum_salary: maximumSalary
         ? Number(maximumSalary)
         : null,
+
       salary_currency: 'INR',
       experience_level: getValue('experienceLevel') || null,
       notice_period: getValue('noticePeriod') || null,
-      maximum_job_age_days: Number(getValue('jobAge')) || 30,
-      minimum_match_score: Number(getValue('matchScore')) || 60,
+
+      maximum_job_age_days:
+        Number(getValue('jobAge')) || 30,
+
+      minimum_match_score:
+        Number(getValue('matchScore')) || 60,
+
       updated_at: new Date().toISOString()
     };
 
@@ -319,8 +521,7 @@ async function saveProfile(event) {
 
     if (preferencesError) throw preferencesError;
 
-    // 3. Save education, employment, skills and certification
-    // as one profile data snapshot.
+    // 3. Save education, employment and skills.
     const additionalDetails = collectAdditionalDetails();
 
     const { data: existingSections, error: sectionReadError } =
@@ -357,8 +558,11 @@ async function saveProfile(event) {
       if (sectionInsertError) throw sectionInsertError;
     }
 
+    // 4. Save multiple certifications separately.
+    await saveCertifications();
+
     showStatus(
-      `Your profile has been saved successfully! Completion: ${completion}%.`,
+      `Your profile and certifications have been saved successfully! Completion: ${completion}%.`,
       'success'
     );
 
@@ -366,7 +570,8 @@ async function saveProfile(event) {
     console.error('CareerPilot profile save error:', error);
 
     showStatus(
-      error.message || 'Unable to save your profile. Please try again.',
+      error.message ||
+      'Unable to save your profile. Please try again.',
       'error'
     );
 
@@ -376,6 +581,10 @@ async function saveProfile(event) {
     saveBtn.textContent = 'Save my profile →';
   }
 }
+
+// --------------------------------------------------
+// INITIALISE PROFILE
+// --------------------------------------------------
 
 async function initialiseProfile() {
   try {
@@ -403,6 +612,10 @@ async function initialiseProfile() {
     );
   }
 }
+
+// --------------------------------------------------
+// EVENT LISTENERS
+// --------------------------------------------------
 
 form.addEventListener('submit', saveProfile);
 
