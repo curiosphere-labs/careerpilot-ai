@@ -1,0 +1,856 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerPilot AI | Professional Profile</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #070d1b;
+  --panel: rgba(17, 29, 53, .82);
+  --panel2: #101d34;
+  --line: rgba(123, 165, 220, .16);
+  --text: #edf5ff;
+  --muted: #91a4c2;
+  --cyan: #35d8f5;
+  --blue: #5688ff;
+  --green: #48dfad;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(34,102,205,.22), transparent 38%),
+    radial-gradient(ellipse at 95% 30%, rgba(0,205,230,.10), transparent 32%),
+    var(--bg);
+}
+
+button, input, textarea, select { font: inherit; }
+
+.topbar {
+  height: 76px;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: rgba(7,13,27,.8);
+  backdrop-filter: blur(18px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.brand {
+  font-family: Outfit, sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+
+.brand span { color: var(--cyan); }
+
+.top-right {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.layout {
+  max-width: 1220px;
+  margin: 42px auto;
+  padding: 0 24px 70px;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 28px;
+}
+
+.sidebar {
+  height: fit-content;
+  position: sticky;
+  top: 100px;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  backdrop-filter: blur(18px);
+}
+
+.sidebar h3 {
+  font-family: Outfit, sans-serif;
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.sidebar p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.progress-track {
+  height: 7px;
+  border-radius: 10px;
+  background: #25334b;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transition: width .4s ease;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.nav-item {
+  display: block;
+  padding: 12px 13px;
+  margin-top: 7px;
+  color: #a9bad4;
+  font-size: 13px;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: .25s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: white;
+  background: rgba(53,216,245,.10);
+  border-left: 2px solid var(--cyan);
+}
+
+.content { min-width: 0; }
+
+.page-heading { margin-bottom: 28px; }
+
+.eyebrow {
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-family: Outfit, sans-serif;
+  font-size: clamp(28px, 4vw, 39px);
+  letter-spacing: -1.2px;
+  margin: 9px 0;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.section {
+  padding: 27px;
+  margin-bottom: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  backdrop-filter: blur(15px);
+  scroll-margin-top: 100px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 23px;
+}
+
+.section-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(53,216,245,.10);
+  color: var(--cyan);
+  font-size: 18px;
+}
+
+.section-heading h2 {
+  font-family: Outfit, sans-serif;
+  font-size: 18px;
+  margin: 0;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 18px;
+}
+
+.field { min-width: 0; }
+
+.field.full { grid-column: 1 / -1; }
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #bdcce0;
+  margin-bottom: 8px;
+}
+
+input, textarea, select {
+  width: 100%;
+  color: var(--text);
+  background: rgba(5,13,29,.72);
+  border: 1px solid rgba(139,170,215,.20);
+  border-radius: 10px;
+  padding: 13px 14px;
+  outline: none;
+  transition: .25s;
+  font-size: 13px;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(53,216,245,.08);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #647894;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+select option {
+  background: #101d34;
+  color: white;
+}
+
+.helper {
+  color: #7186a5;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.save-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: rgba(16,29,52,.9);
+  border-radius: 17px;
+}
+
+.save-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.save-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 24px;
+  background: linear-gradient(110deg, #417bff, #1bcce9);
+  color: #041323;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 25px rgba(36,164,240,.22);
+  transition: .25s;
+}
+
+.save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(36,164,240,.35);
+}
+
+.save-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+.status {
+  display: none;
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.status.show { display: block; }
+.status.success {
+  background: rgba(72,223,173,.10);
+  color: var(--green);
+  border: 1px solid rgba(72,223,173,.25);
+}
+.status.error {
+  background: rgba(255,100,120,.10);
+  color: #ff8798;
+  border: 1px solid rgba(255,100,120,.25);
+}
+
+.footer {
+  text-align: center;
+  color: #62748e;
+  font-size: 11px;
+  margin-top: 30px;
+}
+
+@media(max-width:850px) {
+  .layout {
+    grid-template-columns: 1fr;
+    margin-top: 25px;
+  }
+  .sidebar {
+    position: static;
+  }
+  .nav-links {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 3px;
+  }
+}
+
+@media(max-width:560px) {
+  .topbar { padding: 0 18px; height: 65px; }
+  .brand { font-size: 20px; }
+  .top-right { font-size: 11px; }
+  .layout { padding: 0 14px 45px; }
+  .section { padding: 20px 16px; }
+  .grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+  .save-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .save-btn { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">CareerPilot<span> AI</span></div>
+  <div class="top-right">YOUR PROFESSIONAL JOURNEY</div>
+</header>
+
+<main class="layout">
+
+  <aside class="sidebar">
+    <h3>Your professional identity</h3>
+    <p>Complete your profile to help CareerPilot understand your experience and discover relevant opportunities.</p>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="progress-label">
+      <span>Profile completion</span>
+      <strong id="progressText">0%</strong>
+    </div>
+
+    <nav class="nav-links">
+      <a class="nav-item active" href="#personal">01 Personal details</a>
+      <a class="nav-item" href="#education">02 Education</a>
+      <a class="nav-item" href="#experience">03 Experience</a>
+      <a class="nav-item" href="#skills">04 Skills</a>
+      <a class="nav-item" href="#certifications">05 Certifications</a>
+      <a class="nav-item" href="#preferences">06 Career preferences</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+
+    <div class="page-heading">
+      <div class="eyebrow">Step 01 · Build your identity</div>
+      <h1>Let's understand your career.</h1>
+      <p>Tell us about yourself, your professional journey and the opportunities you're looking for. The more complete your profile, the better we can match you.</p>
+    </div>
+
+    <div id="statusMessage" class="status" role="status" aria-live="polite"></div>
+
+    <form id="profileForm">
+
+      <!-- PERSONAL DETAILS -->
+      <section class="section" id="personal">
+        <div class="section-heading">
+          <div class="section-icon">◉</div>
+          <div>
+            <h2>Personal information</h2>
+            <p>Let's start with the basics.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="fullName">Full name *</label>
+            <input id="fullName" name="fullName" required placeholder="Your full name">
+          </div>
+
+          <div class="field">
+            <label for="profileEmail">Email address *</label>
+            <input id="profileEmail" name="email" type="email" required readonly>
+          </div>
+
+          <div class="field">
+            <label for="phone">Mobile number</label>
+            <input id="phone" name="phone" type="tel" placeholder="+91">
+          </div>
+
+          <div class="field">
+            <label for="dob">Date of birth</label>
+            <input id="dob" name="dob" type="date">
+          </div>
+
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" placeholder="Your city">
+          </div>
+
+          <div class="field">
+            <label for="state">State</label>
+            <input id="state" name="state" placeholder="Your state">
+          </div>
+
+          <div class="field">
+            <label for="country">Country</label>
+            <input id="country" name="country" value="India">
+          </div>
+
+          <div class="field">
+            <label for="linkedin">LinkedIn profile</label>
+            <input id="linkedin" name="linkedin" type="url" placeholder="https://linkedin.com/in/...">
+          </div>
+
+          <div class="field full">
+            <label for="portfolio">Portfolio / Personal website</label>
+            <input id="portfolio" name="portfolio" type="url" placeholder="https://...">
+          </div>
+
+          <div class="field full">
+            <label for="summary">Professional summary</label>
+            <textarea id="summary" name="summary" placeholder="Briefly describe your professional background, strengths and career achievements..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDUCATION -->
+      <section class="section" id="education">
+        <div class="section-heading">
+          <div class="section-icon">◇</div>
+          <div>
+            <h2>Education</h2>
+            <p>Your academic qualifications.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="qualification">Highest qualification</label>
+            <input id="qualification" placeholder="MBA, B.Tech, Bachelor's...">
+          </div>
+
+          <div class="field">
+            <label for="educationLevel">Education level</label>
+            <select id="educationLevel">
+              <option value="">Select level</option>
+              <option>Doctorate</option>
+              <option>Postgraduate</option>
+              <option>Graduate</option>
+              <option>Diploma</option>
+              <option>Higher Secondary</option>
+              <option>Secondary</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="institution">Institution / University</label>
+            <input id="institution" placeholder="Institution name">
+          </div>
+
+          <div class="field">
+            <label for="specialization">Specialization</label>
+            <input id="specialization" placeholder="Finance, Marketing, Computer Science...">
+          </div>
+
+          <div class="field">
+            <label for="educationStart">Start year</label>
+            <input id="educationStart" type="number" min="1950" max="2100" placeholder="2018">
+          </div>
+
+          <div class="field">
+            <label for="educationEnd">Completion year</label>
+            <input id="educationEnd" type="number" min="1950" max="2100" placeholder="2020">
+          </div>
+
+          <div class="field full">
+            <label for="grade">Grade / Percentage / CGPA</label>
+            <input id="grade" placeholder="e.g. 75%, 8.2 CGPA">
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERIENCE -->
+      <section class="section" id="experience">
+        <div class="section-heading">
+          <div class="section-icon">▣</div>
+          <div>
+            <h2>Employment history</h2>
+            <p>Your professional experience.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="company">Current / Most recent company</label>
+            <input id="company" placeholder="Company name">
+          </div>
+
+          <div class="field">
+            <label for="designation">Current / Most recent designation</label>
+            <input id="designation" placeholder="Your designation">
+          </div>
+
+          <div class="field">
+            <label for="industry">Industry</label>
+            <input id="industry" placeholder="Education, IT, Banking...">
+          </div>
+
+          <div class="field">
+            <label for="employmentType">Employment type</label>
+            <select id="employmentType">
+              <option value="">Select type</option>
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Freelance</option>
+              <option>Internship</option>
+              <option>Self-employed</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="workLocation">Work location</label>
+            <input id="workLocation" placeholder="City / Remote">
+          </div>
+
+          <div class="field">
+            <label for="totalExperience">Total experience (months)</label>
+            <input id="totalExperience" type="number" min="0" placeholder="e.g. 60">
+          </div>
+
+          <div class="field">
+            <label for="workStart">Employment start date</label>
+            <input id="workStart" type="date">
+          </div>
+
+          <div class="field">
+            <label for="workEnd">Employment end date</label>
+            <input id="workEnd" type="date">
+            <div class="helper">Leave blank if this is your current role.</div>
+          </div>
+
+          <div class="field full">
+            <label for="responsibilities">Key responsibilities and achievements</label>
+            <textarea id="responsibilities" placeholder="Describe your responsibilities, projects, measurable achievements and impact..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section class="section" id="skills">
+        <div class="section-heading">
+          <div class="section-icon">✧</div>
+          <div>
+            <h2>Skills and expertise</h2>
+            <p>Help our matching engine understand your capabilities.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field full">
+            <label for="skillsInput">Professional skills *</label>
+            <textarea id="skillsInput" placeholder="Enter skills separated by commas. Example: Leadership, Project Management, Data Analysis, Excel, Communication"></textarea>
+            <div class="helper">Add technical, functional and soft skills.</div>
+          </div>
+
+          <div class="field">
+            <label for="skillCategory">Primary skill category</label>
+            <select id="skillCategory">
+              <option value="">Select category</option>
+              <option>Management & Leadership</option>
+              <option>Technology & IT</option>
+              <option>Sales & Marketing</option>
+              <option>Finance & Accounting</option>
+              <option>Human Resources</option>
+              <option>Operations & Quality</option>
+              <option>Education & Training</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="proficiency">Overall proficiency</label>
+            <select id="proficiency">
+              <option value="">Select proficiency</option>
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+              <option>Expert</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- CERTIFICATIONS -->
+      <section class="section" id="certifications">
+        <div class="section-heading">
+          <div class="section-icon">✦</div>
+          <div>
+            <h2>Certifications</h2>
+            <p>Professional courses and credentials.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="certName">Certification name</label>
+            <input id="certName" placeholder="e.g. Six Sigma Green Belt">
+          </div>
+
+          <div class="field">
+            <label for="certIssuer">Issuing organisation</label>
+            <input id="certIssuer" placeholder="Organisation name">
+          </div>
+
+          <div class="field">
+            <label for="certIssueDate">Issue date</label>
+            <input id="certIssueDate" type="date">
+          </div>
+
+          <div class="field">
+            <label for="certExpiryDate">Expiry date</label>
+            <input id="certExpiryDate" type="date">
+          </div>
+
+          <div class="field full">
+            <label for="certUrl">Credential URL</label>
+            <input id="certUrl" type="url" placeholder="https://...">
+          </div>
+        </div>
+      </section>
+
+      <!-- CAREER PREFERENCES -->
+      <section class="section" id="preferences">
+        <div class="section-heading">
+          <div class="section-icon">◎</div>
+          <div>
+            <h2>Career preferences</h2>
+            <p>Tell us what your next opportunity looks like.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field full">
+            <label for="targetRoles">Target designations / Job roles</label>
+            <textarea id="targetRoles" placeholder="e.g. Operations Manager, Quality Manager, Process Excellence Manager"></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="preferredIndustries">Preferred industries</label>
+            <input id="preferredIndustries" placeholder="Education, IT, Consulting, Banking...">
+          </div>
+
+          <div class="field full">
+            <label for="preferredLocations">Preferred locations</label>
+            <input id="preferredLocations" placeholder="Bhubaneswar, Kolkata, Bengaluru, Pan India...">
+          </div>
+
+          <div class="field">
+            <label for="workMode">Preferred work mode</label>
+            <select id="workMode">
+              <option value="">Select preference</option>
+              <option>Remote</option>
+              <option>Hybrid</option>
+              <option>On-site</option>
+              <option>Any</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="preferredEmployment">Employment type</label>
+            <select id="preferredEmployment">
+              <option value="">Select preference</option>
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Freelance</option>
+              <option>Any</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="minSalary">Minimum expected salary (₹ / year)</label>
+            <input id="minSalary" type="number" min="0" placeholder="e.g. 500000">
+          </div>
+
+          <div class="field">
+            <label for="maxSalary">Maximum expected salary (₹ / year)</label>
+            <input id="maxSalary" type="number" min="0" placeholder="e.g. 900000">
+          </div>
+
+          <div class="field">
+            <label for="noticePeriod">Notice period</label>
+            <select id="noticePeriod">
+              <option value="">Select notice period</option>
+              <option>Immediate</option>
+              <option>15 days</option>
+              <option>30 days</option>
+              <option>45 days</option>
+              <option>60 days</option>
+              <option>90 days</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="experienceLevel">Experience level</label>
+            <select id="experienceLevel">
+              <option value="">Select level</option>
+              <option>Entry level</option>
+              <option>Mid level</option>
+              <option>Senior level</option>
+              <option>Manager</option>
+              <option>Director / Executive</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="jobAge">Show jobs posted within</label>
+            <select id="jobAge">
+              <option value="7">7 days</option>
+              <option value="15">15 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="60">60 days</option>
+              <option value="90">90 days</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="matchScore">Minimum match score (%)</label>
+            <select id="matchScore">
+              <option value="40">40%</option>
+              <option value="50">50%</option>
+              <option value="60" selected>60%</option>
+              <option value="70">70%</option>
+              <option value="80">80%</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="save-area">
+        <div class="save-note">
+          <strong>Your career profile, your control.</strong><br>
+          Your information will be saved securely to your CareerPilot account.
+        </div>
+        <button type="submit" class="save-btn" id="saveProfileBtn">
+          Save my profile →
+        </button>
+      </div>
+
+    </form>
+
+    <div class="footer">
+      © 2026 CareerPilot AI · Your career, your control.
+    </div>
+
+  </div>
+</main>
+
+<script>
+const form = document.getElementById('profileForm');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+
+function updateProgress() {
+  const fields = [
+    'fullName',
+    'phone',
+    'city',
+    'state',
+    'summary',
+    'qualification',
+    'institution',
+    'company',
+    'designation',
+    'totalExperience',
+    'skillsInput',
+    'targetRoles',
+    'preferredLocations',
+    'workMode'
+  ];
+
+  const completed = fields.filter(id => {
+    const element = document.getElementById(id);
+    return element && element.value.trim() !== '';
+  }).length;
+
+  const percent = Math.round((completed / fields.length) * 100);
+
+  progressFill.style.width = percent + '%';
+  progressText.textContent = percent + '%';
+}
+
+form.addEventListener('input', updateProgress);
+form.addEventListener('change', updateProgress);
+
+// Navigation highlighting
+document.querySelectorAll('.nav-item').forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(item =>
+      item.classList.remove('active')
+    );
+    link.classList.add('active');
+  });
+});
+
+updateProgress();
+</script>
+
+<script type="module" src="assets/js/profile.js"></script>
+
+</body>
+</html>
