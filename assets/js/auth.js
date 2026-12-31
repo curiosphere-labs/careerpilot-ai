@@ -238,7 +238,8 @@ form.addEventListener('submit', async (event) => {
       offerSubtitle.textContent = 'Your career journey continues';
       matchBadge.textContent = 'CONNECTED';
 
-      // Dashboard navigation will be added in the next module.
+      // Redirect authenticated user to CareerPilot dashboard
+window.location.href = 'dashboard.html';
     }
 
   } catch (error) {
