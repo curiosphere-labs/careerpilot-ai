@@ -28,6 +28,9 @@ const dateFilter = document.getElementById('dateFilter');
 const workModeFilter = document.getElementById('workModeFilter');
 const matchFilter = document.getElementById('matchFilter');
 
+const logoutButton = document.getElementById('logoutButton');
+const logoutScreen = document.getElementById('logoutScreen');
+
 let currentUser = null;
 let allJobs = [];
 let matchScores = new Map();
@@ -149,10 +152,14 @@ async function loadUserProfile() {
     .join('')
     .toUpperCase();
 
-  const completion = Number(data?.profile_completion || 0);
+  const completion = Math.min(
+    100,
+    Math.max(0, Number(data?.profile_completion || 0))
+  );
 
   profileScore.textContent = `${completion}%`;
   profileProgress.style.width = `${completion}%`;
+  profileProgress.setAttribute('aria-valuenow', String(completion));
 
   if (completion >= 80) {
     profileMessage.textContent =
@@ -265,8 +272,7 @@ async function loadApplications() {
   document.getElementById('statusRejected').textContent =
     rejected;
 
-  // Saved jobs will be connected when the saved_jobs feature
-  // is implemented.
+  // Saved jobs will be connected when that feature is implemented.
   savedJobsElement.textContent = '—';
   document.getElementById('statusSaved').textContent = '—';
 }
@@ -297,7 +303,7 @@ function getFilteredJobs() {
   const minimumMatch = Number(matchFilter.value || 0);
 
   return allJobs.filter(job => {
-    const score = matchScores.get(job.id) || 0;
+    const score = matchScores.get(job.id);
 
     const searchableText = [
       job.job_title,
@@ -344,7 +350,11 @@ function getFilteredJobs() {
       }
     }
 
-    if (score < minimumMatch) {
+    // Only apply match filtering when a real score exists.
+    if (
+      minimumMatch > 0 &&
+      (score === undefined || score < minimumMatch)
+    ) {
       return false;
     }
 
@@ -372,7 +382,7 @@ function renderJobs() {
   }
 
   jobList.innerHTML = jobs.map(job => {
-    const score = matchScores.get(job.id) || 0;
+    const score = matchScores.get(job.id);
 
     const company = escapeHTML(job.company_name || 'Company');
 
@@ -469,8 +479,8 @@ function renderJobs() {
           </div>
 
           <div class="match">
-            ${score}%
-            <small>AI MATCH</small>
+            ${score === undefined ? '—' : `${Math.round(score)}%`}
+            <small>${score === undefined ? 'NOT SCORED' : 'AI MATCH'}</small>
           </div>
 
         </div>
@@ -478,7 +488,7 @@ function renderJobs() {
         <div class="job-meta">
           <span>⌖ ${location}</span>
           <span>◷ ${workMode}</span>
-          <span>₹ ${salary}</span>
+          <span>${salary}</span>
           ${governmentLabel}
         </div>
 
@@ -543,6 +553,51 @@ searchForm.addEventListener('submit', event => {
 searchKeyword.addEventListener('input', renderJobs);
 
 // ==================================================
+// SIGN OUT EXPERIENCE
+// ==================================================
+
+async function handleLogout() {
+  if (!logoutButton) return;
+
+  logoutButton.disabled = true;
+  logoutButton.textContent = 'Signing out…';
+
+  try {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) throw error;
+
+    // Session is cleared. Show the journey experience.
+    document.body.style.overflow = 'hidden';
+
+    if (logoutScreen) {
+      logoutScreen.classList.add('show');
+      logoutScreen.setAttribute('aria-hidden', 'false');
+
+      const firstLink = logoutScreen.querySelector('a');
+
+      if (firstLink) {
+        firstLink.focus();
+      }
+    } else {
+      window.location.href = 'index.html';
+    }
+
+  } catch (error) {
+    console.error('CareerPilot sign-out error:', error);
+
+    logoutButton.disabled = false;
+    logoutButton.textContent = 'Log out ↗';
+
+    alert('We could not complete sign out. Please try again.');
+  }
+}
+
+if (logoutButton) {
+  logoutButton.addEventListener('click', handleLogout);
+}
+
+// ==================================================
 // INITIALISE DASHBOARD
 // ==================================================
 
@@ -553,18 +608,15 @@ async function initialiseDashboard() {
     if (error) throw error;
 
     if (!data.user) {
-      window.location.href = 'auth.html';
+      window.location.replace('auth.html');
       return;
     }
 
     currentUser = data.user;
 
     await loadUserProfile();
-
     await loadMatchScores();
-
     await loadJobs();
-
     await loadApplications();
 
     updateMatchStatistics();
@@ -572,12 +624,19 @@ async function initialiseDashboard() {
   } catch (error) {
     console.error('CareerPilot dashboard error:', error);
 
-    jobList.innerHTML = `
-      <div class="empty-state">
-        <strong>Unable to load dashboard information.</strong>
-        ${escapeHTML(error.message || 'Please refresh and try again.')}
-      </div>
-    `;
+    if (error?.status === 401 || error?.status === 403) {
+      window.location.replace('auth.html');
+      return;
+    }
+
+    if (jobList) {
+      jobList.innerHTML = `
+        <div class="empty-state">
+          <strong>Unable to load dashboard information.</strong>
+          ${escapeHTML(error.message || 'Please refresh and try again.')}
+        </div>
+      `;
+    }
   }
 }
 
