@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,7 +39,6 @@ body {
 }
 
 button, input, select { font: inherit; }
-
 button { cursor: pointer; }
 
 .topbar {
@@ -90,6 +88,29 @@ button { cursor: pointer; }
   font-weight: 800;
   background: rgba(53,216,245,.12);
   border: 1px solid rgba(53,216,245,.25);
+}
+
+.logout-btn {
+  border: 1px solid rgba(123,165,220,.22);
+  color: #c8d8ef;
+  background: rgba(16,29,52,.8);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+.logout-btn:hover {
+  color: var(--cyan);
+  border-color: rgba(53,216,245,.55);
+  transform: translateY(-1px);
+}
+
+.logout-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
 }
 
 .layout {
@@ -593,53 +614,279 @@ select option {
 
 .footer {
   text-align: center;
-  color: #62748e;
+  color: #627997;
   font-size: 10px;
+  padding: 18px;
+}
+
+.logout-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  overflow: auto;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(41,119,220,.22), transparent 36%),
+    radial-gradient(circle at 85% 80%, rgba(0,205,230,.12), transparent 30%),
+    rgba(4,9,20,.97);
+  backdrop-filter: blur(18px);
+}
+
+.logout-screen.show {
+  display: flex;
+  animation: logoutFadeIn .65s ease both;
+}
+
+.logout-card {
+  width: min(100%, 620px);
+  text-align: center;
+  padding: 34px 28px 30px;
+  border: 1px solid rgba(123,165,220,.2);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(18,34,62,.94), rgba(8,17,35,.96));
+  box-shadow: 0 25px 90px rgba(0,0,0,.42), 0 0 55px rgba(53,216,245,.07);
+}
+
+.journey-visual {
+  width: min(100%, 390px);
+  height: 190px;
+  margin: 0 auto 12px;
+  overflow: visible;
+}
+
+.journey-line {
+  fill: none;
+  stroke: rgba(53,216,245,.5);
+  stroke-width: 2;
+  stroke-dasharray: 7 9;
+  animation: journeyDash 12s linear infinite;
+}
+
+.journey-orbit {
+  fill: none;
+  stroke: rgba(86,136,255,.42);
+  stroke-width: 1.5;
+  transform-origin: 195px 94px;
+  animation: journeyOrbit 13s linear infinite;
+}
+
+.journey-dot {
+  fill: var(--cyan);
+  filter: drop-shadow(0 0 7px rgba(53,216,245,.9));
+  animation: journeyPulse 2s ease-in-out infinite;
+}
+
+.journey-dot.delay { animation-delay: .7s; }
+.journey-dot.delay2 { animation-delay: 1.3s; }
+
+.journey-star {
+  fill: #8fb0ff;
+  opacity: .8;
+}
+
+.logout-kicker {
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.logout-card h2 {
+  font-family: Outfit, sans-serif;
+  font-size: clamp(25px,5vw,35px);
+  letter-spacing: -.8px;
+  margin: 10px 0;
+}
+
+.logout-card p {
+  max-width: 440px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.logout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 11px;
   margin-top: 25px;
 }
 
-@media(max-width:1150px) {
-  .dashboard-grid { grid-template-columns: 1fr; }
+.logout-primary,
+.logout-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: .2s ease;
+}
+
+.logout-primary {
+  color: #041323;
+  background: linear-gradient(110deg,#417bff,#1bcce9);
+  border: 0;
+}
+
+.logout-secondary {
+  color: #c8d8ef;
+  background: rgba(255,255,255,.035);
+  border: 1px solid var(--line);
+}
+
+.logout-primary:hover,
+.logout-secondary:hover {
+  transform: translateY(-2px);
+}
+
+.logout-footnote {
+  margin-top: 19px !important;
+  font-size: 10px !important;
+  color: #6f86a6 !important;
+}
+
+@keyframes logoutFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes journeyDash {
+  to { stroke-dashoffset: -192; }
+}
+
+@keyframes journeyOrbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes journeyPulse {
+  0%,100% { opacity: .55; r: 4; }
+  50% { opacity: 1; r: 7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout-screen.show,
+  .journey-line,
+  .journey-orbit,
+  .journey-dot {
+    animation: none;
+  }
+
+  .logout-primary:hover,
+  .logout-secondary:hover,
+  .logout-btn:hover {
+    transform: none;
+  }
+}
+
+@media(max-width:560px) {
+  .logout-btn {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .logout-card {
+    padding: 25px 17px 23px;
+  }
+
+  .journey-visual {
+    height: 155px;
+  }
+}
+
+@media(max-width:1100px) {
+  .stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
   .right-panel {
     display: grid;
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 15px;
   }
-  .right-panel .panel { margin-bottom: 0; }
 }
 
-@media(max-width:850px) {
-  .layout { grid-template-columns: 1fr; }
+@media(max-width:760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
   .sidebar {
     display: none;
   }
-  .main { padding: 25px 20px 45px; }
-  .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+  .main {
+    padding: 25px 18px 45px;
+  }
+
   .search-area {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .search-area input:first-child {
+    grid-column: span 2;
+  }
+
+  .welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .date-label {
+    white-space: normal;
   }
 }
 
 @media(max-width:560px) {
-  .topbar { padding: 0 17px; }
-  .brand { font-size: 20px; }
-  .top-actions { gap: 10px; }
-  .top-actions a { display: none; }
-  .main { padding: 23px 13px 40px; }
-  .welcome {
-    display: block;
+  .topbar {
+    padding: 0 16px;
   }
-  .date-label {
-    display: block;
-    margin-top: 12px;
+
+  .top-actions {
+    gap: 10px;
   }
-  .stats { gap: 10px; }
-  .stat-card { padding: 15px; }
-  .stat-number { font-size: 25px; }
-  .search-area { grid-template-columns: 1fr; }
-  .search-area button { width: 100%; }
-  .right-panel { grid-template-columns: 1fr; }
-  .panel { padding: 17px 13px; }
+
+  .top-actions a {
+    display: none;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .stats {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-number {
+    font-size: 25px;
+  }
+
+  .right-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
   .job-footer {
     align-items: flex-start;
     flex-direction: column;
@@ -651,49 +898,49 @@ select option {
 <body>
 
 <header class="topbar">
-  <div class="brand">CareerPilot<span> AI</span></div>
+  <div class="brand">CareerPilot <span>AI</span></div>
 
   <div class="top-actions">
     <a href="profile.html">My Profile</a>
     <a href="#applications">Applications</a>
-    <div class="avatar" id="userAvatar">CP</div>
+    <div class="avatar" id="userAvatar" aria-label="Your profile">CP</div>
+    <button type="button" class="logout-btn" id="logoutButton">Log out ↗</button>
   </div>
 </header>
 
 <div class="layout">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar">
 
     <div class="side-label">WORKSPACE</div>
 
-    <a href="#overview" class="side-link active">
+    <a class="side-link active" href="dashboard.html">
       <span class="symbol">◈</span> Overview
     </a>
 
-    <a href="#jobs" class="side-link">
+    <a class="side-link" href="#discover">
       <span class="symbol">⌕</span> Discover jobs
     </a>
 
-    <a href="#matches" class="side-link">
+    <a class="side-link" href="#discover">
       <span class="symbol">✧</span> AI matches
     </a>
 
-    <a href="#applications" class="side-link">
+    <a class="side-link" href="#applications">
       <span class="symbol">▤</span> Applications
     </a>
 
-    <a href="#saved" class="side-link">
+    <a class="side-link" href="#saved">
       <span class="symbol">♡</span> Saved jobs
     </a>
 
     <div class="side-label">YOUR CAREER</div>
 
-    <a href="profile.html" class="side-link">
+    <a class="side-link" href="profile.html">
       <span class="symbol">◎</span> My profile
     </a>
 
-    <a href="#settings" class="side-link">
+    <a class="side-link" href="profile.html">
       <span class="symbol">⚙</span> Preferences
     </a>
 
@@ -705,10 +952,9 @@ select option {
 
   </aside>
 
-  <!-- MAIN CONTENT -->
   <main class="main">
 
-    <section class="welcome" id="overview">
+    <section class="welcome">
       <div>
         <div class="eyebrow">YOUR CAREER COMMAND CENTRE</div>
         <h1>Welcome back, <span id="welcomeName">Professional</span>.</h1>
@@ -718,7 +964,6 @@ select option {
       <div class="date-label" id="currentDate"></div>
     </section>
 
-    <!-- OVERVIEW CARDS -->
     <section class="stats">
 
       <div class="stat-card">
@@ -749,46 +994,38 @@ select option {
 
     <div class="dashboard-grid">
 
-      <div class="left-content">
+      <section>
 
-        <!-- JOB DISCOVERY -->
-        <section class="panel" id="jobs">
+        <div class="panel" id="discover">
 
           <div class="panel-heading">
             <div>
               <h2>Discover opportunities</h2>
               <p>Explore jobs aligned with your career preferences.</p>
             </div>
-            <span class="coming-tag">AI DISCOVERY</span>
           </div>
 
           <form class="search-area" id="jobSearchForm">
 
             <input
+              type="text"
               id="jobSearchKeyword"
-              type="search"
-              placeholder="Job title, company or skill..."
-              aria-label="Job title, company or skill"
+              placeholder="Job title, company or skill"
             >
 
-            <select id="jobSearchLocation" aria-label="Location">
-              <option value="">All locations</option>
-              <option>Bhubaneswar</option>
-              <option>Kolkata</option>
-              <option>Delhi NCR</option>
-              <option>Bengaluru</option>
-              <option>Mumbai</option>
-              <option>Hyderabad</option>
-              <option>Remote</option>
-            </select>
+            <input
+              type="text"
+              id="jobSearchLocation"
+              placeholder="Location"
+            >
 
-            <select id="jobSearchType" aria-label="Job category">
+            <select id="jobSearchType">
               <option value="all">All opportunities</option>
               <option value="private">Private sector</option>
               <option value="government">Government</option>
             </select>
 
-            <button type="submit" class="primary-btn">
+            <button class="primary-btn" type="submit">
               Search jobs →
             </button>
 
@@ -796,7 +1033,7 @@ select option {
 
           <div class="filter-row">
 
-            <select id="dateFilter" aria-label="Posting date">
+            <select id="dateFilter">
               <option value="30">Last 30 days</option>
               <option value="7">Last 7 days</option>
               <option value="15">Last 15 days</option>
@@ -805,14 +1042,14 @@ select option {
               <option value="all">Any date</option>
             </select>
 
-            <select id="workModeFilter" aria-label="Work mode">
+            <select id="workModeFilter">
               <option value="">All work modes</option>
               <option value="remote">Remote</option>
               <option value="hybrid">Hybrid</option>
-              <option value="onsite">On-site</option>
+              <option value="on-site">On-site</option>
             </select>
 
-            <select id="matchFilter" aria-label="Minimum match">
+            <select id="matchFilter">
               <option value="0">Any match score</option>
               <option value="50">50%+ match</option>
               <option value="60">60%+ match</option>
@@ -834,16 +1071,16 @@ select option {
 
           </div>
 
-        </section>
+        </div>
 
-        <!-- APPLICATIONS -->
-        <section class="panel" id="applications">
+        <div class="panel" id="applications">
 
           <div class="panel-heading">
             <div>
               <h2>Application tracker</h2>
               <p>Keep track of your career journey.</p>
             </div>
+
             <a href="#applications" class="text-link">View all →</a>
           </div>
 
@@ -852,15 +1089,13 @@ select option {
             Jobs you mark as applied will appear in this section.
           </div>
 
-        </section>
+        </div>
 
-      </div>
+      </section>
 
-      <!-- RIGHT SIDE -->
       <aside class="right-panel">
 
-        <!-- PROFILE COMPLETION -->
-        <section class="panel">
+        <div class="panel">
 
           <div class="panel-heading">
             <div>
@@ -888,18 +1123,13 @@ select option {
             <div class="progress-fill" id="profileProgress"></div>
           </div>
 
-          <a
-            href="profile.html"
-            class="text-link"
-            style="display:inline-block;margin-top:17px;"
-          >
+          <a href="profile.html" class="text-link" style="display:inline-block;margin-top:17px;">
             Update my profile →
           </a>
 
-        </section>
+        </div>
 
-        <!-- QUICK ACTIONS -->
-        <section class="panel">
+        <div class="panel">
 
           <div class="panel-heading">
             <div>
@@ -910,28 +1140,27 @@ select option {
 
           <div class="action-list">
 
-            <a href="profile.html" class="action-item">
+            <a class="action-item" href="profile.html">
               <span>◎</span> Update professional profile
             </a>
 
-            <a href="#jobs" class="action-item">
+            <a class="action-item" href="#discover">
               <span>⌕</span> Explore new opportunities
             </a>
 
-            <a href="#applications" class="action-item">
+            <a class="action-item" href="#applications">
               <span>▤</span> Track applications
             </a>
 
-            <a href="#saved" class="action-item">
+            <a class="action-item" href="#saved">
               <span>♡</span> Review saved jobs
             </a>
 
           </div>
 
-        </section>
+        </div>
 
-        <!-- APPLICATION STATUS -->
-        <section class="panel" id="saved">
+        <div class="panel" id="saved">
 
           <div class="panel-heading">
             <div>
@@ -941,59 +1170,149 @@ select option {
           </div>
 
           <div class="status-item">
-            <span>Applied</span>
+            Applied
             <span class="status-count" id="statusApplied">—</span>
           </div>
 
           <div class="status-item">
-            <span>Shortlisted</span>
+            Shortlisted
             <span class="status-count" id="statusShortlisted">—</span>
           </div>
 
           <div class="status-item">
-            <span>Rejected</span>
+            Rejected
             <span class="status-count" id="statusRejected">—</span>
           </div>
 
           <div class="status-item">
-            <span>Saved</span>
+            Saved
             <span class="status-count" id="statusSaved">—</span>
           </div>
 
-        </section>
+        </div>
 
       </aside>
 
-    </div>
-
-    <div class="footer">
-      © 2026 CareerPilot AI · Your career, your control.
     </div>
 
   </main>
 
 </div>
 
+<footer class="footer">
+  © 2026 CareerPilot AI · Your career, your control.
+</footer>
+
+<!-- SIGN-OUT JOURNEY EXPERIENCE -->
+<section
+  class="logout-screen"
+  id="logoutScreen"
+  aria-hidden="true"
+  aria-labelledby="logoutTitle"
+>
+
+  <div class="logout-card">
+
+    <svg
+      class="journey-visual"
+      viewBox="0 0 390 190"
+      role="img"
+      aria-label="An illuminated path connecting stars, representing the next chapter of your career journey"
+    >
+
+      <ellipse
+        class="journey-orbit"
+        cx="195"
+        cy="94"
+        rx="145"
+        ry="62"
+      />
+
+      <path
+        class="journey-line"
+        d="M24 125 C75 30 122 155 181 82 S287 28 366 103"
+      />
+
+      <path
+        class="journey-line"
+        d="M24 125 C92 177 143 34 205 104 S302 155 366 103"
+        style="opacity:.35;animation-direction:reverse"
+      />
+
+      <circle class="journey-dot" cx="24" cy="125" r="5"/>
+      <circle class="journey-dot delay" cx="181" cy="82" r="5"/>
+      <circle class="journey-dot delay2" cx="366" cy="103" r="5"/>
+
+      <circle class="journey-star" cx="88" cy="49" r="2.5"/>
+      <circle class="journey-star" cx="292" cy="45" r="2"/>
+      <circle class="journey-star" cx="314" cy="151" r="3"/>
+      <circle class="journey-star" cx="117" cy="145" r="2"/>
+
+      <circle
+        cx="195"
+        cy="94"
+        r="19"
+        fill="rgba(53,216,245,.08)"
+        stroke="rgba(53,216,245,.38)"
+      />
+
+      <path
+        d="M188 94h14m-7-7 7 7-7 7"
+        fill="none"
+        stroke="#35d8f5"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+    </svg>
+
+    <div class="logout-kicker">
+      A pause, not the finish line
+    </div>
+
+    <h2 id="logoutTitle">
+      Your next chapter is waiting.
+    </h2>
+
+    <p>
+      You’ve signed out safely. Every step you take brings
+      new possibilities closer. Whenever you’re ready,
+      CareerPilot AI will be here to help you move forward.
+    </p>
+
+    <div class="logout-actions">
+
+      <a class="logout-primary" href="index.html">
+        Return to CareerPilot
+      </a>
+
+      <a class="logout-secondary" href="auth.html">
+        Sign in again
+      </a>
+
+    </div>
+
+    <p class="logout-footnote">
+      Your journey continues. See you again soon.
+    </p>
+
+  </div>
+
+</section>
+
 <script>
   // Display current date.
-  document.getElementById('currentDate').textContent =
-    new Date().toLocaleDateString('en-IN', {
+  const dateElement = document.getElementById('currentDate');
+
+  if (dateElement) {
+    dateElement.textContent = new Date().toLocaleDateString('en-IN', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
       year: 'numeric'
     });
-
-  // Sidebar active navigation.
-  document.querySelectorAll('.side-link').forEach(link => {
-    link.addEventListener('click', () => {
-      document.querySelectorAll('.side-link').forEach(item => {
-        item.classList.remove('active');
-      });
-
-      link.classList.add('active');
-    });
-  });
+  }
 </script>
 
 <script type="module" src="assets/js/dashboard.js"></script>
