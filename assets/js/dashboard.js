@@ -460,9 +460,13 @@ function renderJobs() {
         })()
       : '';
 
-    const description = escapeHTML(
-      job.job_description || 'Job description not available.'
-    );
+    const cleanedDescription = cleanJobDescription(
+  job.job_description
+);
+
+const description = escapeHTML(
+  cleanedDescription || 'Full job description is not available. Please visit the original listing.'
+);
 
     const skills = Array.isArray(job.required_skills)
       ? job.required_skills
