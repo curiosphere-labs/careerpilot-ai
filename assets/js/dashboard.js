@@ -49,7 +49,27 @@ function escapeHTML(value) {
     "'": '&#039;'
   })[character]);
 }
+function cleanJobDescription(value) {
+  if (!value) return '';
 
+  let cleaned = String(value);
+
+  // Decode HTML entities and remove HTML markup safely.
+  for (let i = 0; i < 2; i++) {
+    const parsed = new DOMParser().parseFromString(
+      cleaned,
+      'text/html'
+    );
+
+    cleaned = parsed.body.textContent || '';
+  }
+
+  return cleaned
+    .replace(/\u00a0/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n\s*\n/g, '\n\n')
+    .trim();
+}
 function formatDate(value) {
   if (!value) return 'Date not available';
 
